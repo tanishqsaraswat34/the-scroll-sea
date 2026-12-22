@@ -19,7 +19,7 @@ function stats(){return{purpose:g.purpose,choices:{...g.choices},buoys:g.buoys,w
 async function director(){
  if(calls>=4||location.protocol==='file:'||location.hostname.endsWith('github.io'))return;
  const payload=stats();calls++;const voyage=serial,request=new AbortController();abort?.abort();abort=request;
- const timer=setTimeout(()=>request.abort(),7000);
+ const timer=setTimeout(()=>request.abort(),14000);
  try{const r=await fetch('/api/director',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:request.signal});if(!r.ok)return;const data=await r.json();if(voyage!==serial||!validPlan(data.plan))return;g.setPlan(data.plan,data.source);sync();if(feedTitle&&feedCategory===g.plan.featuredCategory)feedTitle.textContent=g.plan.invitation;if(g.result&&completed)results();}catch{}finally{clearTimeout(timer)}
 }
 function start(){serial++;abort?.abort();calls=0;completed=false;g=new Voyage(chosen);g.homeName=PURPOSES[chosen].home;started=true;$('intro').hidden=true;for(const id of ['hud','controls','compass','director','voyageStats'])$(id).hidden=false;close();toast('Collect the three gold buoys, then dock at your lighthouse. Tap the sea to set a course.');tone();director();sync();$('start').blur()}
