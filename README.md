@@ -37,15 +37,15 @@ The build produces a Cloudflare Worker at `dist/server/index.js` and a static Gi
 
 The complete game works without an API key. Its local director reacts to reel categories chosen in this voyage, adjusts a bounded current pattern, and changes the featured island invitation. The status explicitly says **Local adaptive director**.
 
-The server `/api/director` endpoint supports the OpenAI Responses API with strict structured outputs. When an actual valid provider response arrives, the status changes to **AI sea director**. It receives only the chosen purpose, five category counts, buoys, clips watched, remaining daylight, and decision stage. It never sees browsing history, real feeds, messages, or typed personal text. Browser code never receives a provider credential.
+The server `/api/director` endpoint supports the Gemini Interactions API with schema-constrained structured outputs. When an actual valid provider response arrives, the status changes to **AI sea director**. It receives only the chosen purpose, five category counts, buoys, clips watched, remaining daylight, and decision stage. It never sees browsing history, real feeds, messages, or typed personal text. Browser code never receives a provider credential.
 
 The director may change only three tested current presets, the featured category, a short invitation, and a short captain reflection. It cannot move islands, damage the boat, remove buoys, or make the route impossible. At most four requests occur per voyage. The server caps attempts at six per client per minute and fifty per UTC day globally. Hosted D1 performs an atomic daily budget claim before a provider call; if the budget store fails, the game uses its local director. The provider timeout is 5.5 seconds and output is capped at 400 tokens. Revoked keys, exhausted limits, invalid output, and connection failures all fall back safely.
 
-For local API use, copy `.env.example` to ignored `.env`, configure a dedicated server-side `OPENAI_API_KEY` through secure key setup, and restart the server. The default model is `gpt-6.1-terra`; `OPENAI_MODEL` can override it. For hosted use, configure the secret in the hosting environment, never in GitHub Pages or `public/`. A static GitHub Pages visit intentionally uses the local director. After judging, revoke the dedicated key and remove the hosting secret; the game remains playable.
+For local API use, copy `.env.example` to ignored `.env`, configure a dedicated server-side `GEMINI_API_KEY` through secure key setup, and restart the server. The default model is `gemini-helium`; `GEMINI_MODEL` can override it. For hosted use, configure the secret in the hosting environment, never in GitHub Pages or `public/`. A static GitHub Pages visit intentionally uses the local director. After judging, revoke the dedicated key and remove the hosting secret; the game remains playable.
 
 The server integration has automated mocked-provider tests. A live API connection is **not claimed until a real key is configured and checked**.
 
-API references: [Responses quickstart](https://developers.openai.com/api/docs/quickstart), [Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+API references: [Gemini quickstart](https://aistudio.google.com/docs/get-started), [Structured outputs](https://aistudio.google.com/docs/structured-output).
 
 ## Checks
 
