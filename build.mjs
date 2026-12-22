@@ -1,0 +1,5 @@
+import {readdir,readFile,writeFile,mkdir,cp,rm} from 'node:fs/promises';
+import {build} from 'esbuild';
+const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',woff2:'font/woff2',svg:'image/svg+xml',png:'image/png',txt:'text/plain; charset=utf-8'};
+const map={};async function walk(dir='public'){for(const f of await readdir(dir,{withFileTypes:true})){const p=dir+'/'+f.name;if(f.isDirectory())await walk(p);else{const ext=f.name.split('.').pop();if(!types[ext])continue;map['/'+p.slice(7)]={body:(await readFile(p)).toString('base64'),type:types[ext]}}}}await walk();
+await writeFile('.generated-assets.mjs','export default '+JSON.stringify(map));await mkdir('dist/server',{recursive:true});await build({entryPoints:['worker.mjs'],outfile:'dist/server/index.js',bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true});await cp('drizzle','dist/drizzle',{recursive:true});await rm('.generated-assets.mjs');await rm('docs',{recursive:true,force:true});await cp('public','docs',{recursive:true});console.log('Built Worker and offline-capable GitHub Pages mirror.');
